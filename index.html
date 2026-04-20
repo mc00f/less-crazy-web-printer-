@@ -1,458 +1,557 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🧾 WEB RECEIPT PRINTER · local session</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            font-family: 'Courier New', Courier, monospace;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧾 THERMAL RECEIPT · WEB PRINTER</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
 
-        body {
-            background: #7c8c8d;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 20px;
-        }
+    body {
+      background: #1a1510;
+      background-image: radial-gradient(ellipse at 20% 10%, #2a1f0a 0%, transparent 60%), radial-gradient(ellipse at 80% 90%, #1e2a1e 0%, transparent 50%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+      font-family: 'Courier New', Courier, monospace;
+    }
 
-        .printer-station {
-            max-width: 750px;
-            width: 100%;
-            background: #2d3e3f;
-            border-radius: 24px;
-            box-shadow: 0 20px 30px rgba(0,0,0,0.5), inset 0 1px 4px rgba(255,255,240,0.3);
-            padding: 20px 20px 25px;
-            border-bottom: 6px solid #1a2829;
-        }
+    .printer-machine {
+      max-width: 560px;
+      width: 100%;
+      background: linear-gradient(160deg, #2e2820 0%, #201c14 100%);
+      border-radius: 22px 22px 12px 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.06), 0 0 0 1px rgba(0,0,0,0.5);
+      overflow: hidden;
+      padding-bottom: 8px;
+    }
 
-        h1 {
-            color: #efe6d7;
-            text-shadow: 3px 3px 0 #1f2f30;
-            font-weight: 700;
-            letter-spacing: 2px;
-            font-size: 2.1rem;
-            margin-top: 0;
-            margin-bottom: 15px;
-            text-align: center;
-            word-break: break-word;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-        }
-        h1 span {
-            font-size: 2.5rem;
-        }
+    /* header panel */
+    .printer-top {
+      padding: 20px 24px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
 
-        /* ----- PRINT MENU (control panel) ----- */
-        .menu-panel {
-            background: #b6c8c9;
-            padding: 16px 18px;
-            border-radius: 40px 40px 20px 20px;
-            box-shadow: inset 0 2px 5px #4e6465, 0 4px 0 #1f2f30;
-            margin-bottom: 22px;
-            border-left: 2px solid #d9e6e7;
-            border-right: 2px solid #7f9697;
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
 
-        .menu-title {
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 3px;
-            color: #1e2e2f;
-            margin-bottom: 14px;
-            font-size: 1.2rem;
-            border-bottom: 2px dashed #2d4546;
-            padding-bottom: 5px;
-        }
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #e8d8b0;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0;
+      text-shadow: 2px 2px 0 #0f0c08;
+    }
 
-        .button-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: flex-end;
-        }
+    .brand small {
+      font-size: 10px;
+      color: #706050;
+      letter-spacing: 0.1em;
+    }
 
-        .btn {
-            background: #e9e3d5;
-            border: none;
-            border-radius: 40px;
-            padding: 12px 20px;
-            font-weight: bold;
-            font-size: 1rem;
-            font-family: 'Courier New', Courier, monospace;
-            box-shadow: 0 4px 0 #5e6e6f, 0 1px 3px black;
-            cursor: pointer;
-            color: #1e2e2f;
-            border: 1px solid #f3f0e8;
-            transition: all 0.06s;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            flex: 0 0 auto;
-        }
+    .status-led {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #40a060;
+      letter-spacing: 0.06em;
+    }
 
-        .btn:hover {
-            background: #fcf7ed;
-            transform: translateY(-1px);
-            box-shadow: 0 5px 0 #4b5d5e, 0 2px 5px black;
-        }
+    .led {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #40a060;
+      box-shadow: 0 0 8px #40a060;
+    }
 
-        .btn:active {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 #3b4b4c, 0 1px 3px black;
-        }
+    .paper-slot {
+      margin-top: 14px;
+      height: 6px;
+      background: #0d0b08;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.06);
+      position: relative;
+      overflow: hidden;
+    }
 
-        .btn.test {
-            background: #f5e1b5;
-            color: #1f3a3b;
-            box-shadow: 0 4px 0 #7f8e8e;
-        }
+    /* control panel (menu) */
+    .control-panel {
+      padding: 18px 24px 22px;
+    }
 
-        .custom-print-area {
-            display: flex;
-            flex: 2 1 260px;
-            gap: 6px;
-            align-items: center;
-        }
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 18px;
+      background: #13110d;
+      border-radius: 10px;
+      padding: 4px;
+    }
 
-        #customText {
-            flex: 1;
-            padding: 12px 14px;
-            border-radius: 50px;
-            border: 2px solid #435b5c;
-            background: #fcf9f0;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 1rem;
-            resize: vertical;
-            min-width: 180px;
-            box-shadow: inset 2px 2px 6px #5f7273;
-            color: #112122;
-            font-weight: 500;
-        }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #706050;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
 
-        /* ----- RECEIPT OUTPUT (last print) ----- */
-        .receipt-viewer {
-            background: #dbd2c0;
-            border-radius: 18px 18px 12px 12px;
-            padding: 14px 12px 12px;
-            box-shadow: inset 0 0 0 2px #f2ede2, inset 0 0 12px #5b6e6f, 0 6px 0 #1e3031;
-            margin-bottom: 24px;
-        }
+    .tab-btn.active {
+      background: #3a2f1c;
+      color: #e8c870;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
 
-        .viewer-label {
-            display: flex;
-            justify-content: space-between;
-            color: #1b2a2b;
-            font-weight: bold;
-            font-size: 0.9rem;
-            margin-bottom: 8px;
-            padding: 0 4px;
-        }
+    .tab-content {
+      animation: fade 0.2s ease;
+    }
 
-        .receipt-paper {
-            background: #faf7ed;
-            padding: 22px 18px;
-            border-radius: 8px;
-            box-shadow: inset 0 1px 8px #b5a58b, 0 2px 0 #837b6a;
-            min-height: 150px;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 1.1rem;
-            line-height: 1.5;
-            white-space: pre-wrap;
-            word-break: break-word;
-            border: 1px solid #a79c88;
-            color: #1a1f1a;
-            border-bottom: 4px solid #a2947e;
-        }
+    textarea {
+      width: 100%;
+      background: #0d0b08;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      color: #e8d8b0;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 14px 16px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s;
+    }
 
-        .placeholder-receipt {
-            color: #5b5f4e;
-            font-style: italic;
-            text-align: center;
-            padding: 30px 0;
-        }
+    textarea:focus {
+      border-color: rgba(232, 200, 112, 0.4);
+    }
 
-        /* ----- PRINT HISTORY (session storage) ----- */
-        .history-header {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            margin: 8px 6px 10px;
-            color: #efe3d2;
-        }
+    .print-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
 
-        .history-header h3 {
-            font-size: 1.3rem;
-            letter-spacing: 1px;
-            text-shadow: 2px 2px 0 #1e2e2f;
-        }
+    .print-btn.custom {
+      background: linear-gradient(135deg, #c87820 0%, #e09030 100%);
+      color: #1a0e00;
+      box-shadow: 0 4px 0 #6a4010, 0 2px 6px black;
+    }
 
-        .history-list {
-            background: #a7b9b9;
-            border-radius: 28px 28px 18px 18px;
-            padding: 12px 10px;
-            box-shadow: inset 0 2px 8px #395253, 0 5px 0 #1a292a;
-            max-height: 320px;
-            overflow-y: auto;
-            border: 1px solid #cbd9da;
-        }
+    .print-btn.test {
+      background: linear-gradient(135deg, #205030 0%, #307040 100%);
+      color: #b0e8c0;
+      box-shadow: 0 4px 0 #143020, 0 2px 6px black;
+    }
 
-        .print-item {
-            background: #ebdfcf;
-            margin-bottom: 12px;
-            border-radius: 40px 12px 12px 40px;
-            padding: 8px 12px 8px 18px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: inset 0 1px 3px #efede3, 0 2px 0 #4f6162;
-            border-left: 6px solid #3a5455;
-            transition: 0.1s;
-        }
+    .print-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #2a1a0a, 0 1px 4px black;
+    }
 
-        .print-preview {
-            flex: 1;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 0.9rem;
-            color: #1c2b2c;
-            font-weight: 500;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            padding: 6px 0;
-        }
+    .print-btn:disabled {
+      opacity: 0.5;
+      transform: none;
+      box-shadow: 0 3px 0 #2a1e10;
+      cursor: not-allowed;
+    }
 
-        .print-time {
-            font-size: 0.7rem;
-            background: #6f8889;
-            color: #f2eee5;
-            padding: 3px 8px;
-            border-radius: 30px;
-            font-weight: bold;
-            box-shadow: inset 0 0 3px #cedfdf;
-        }
+    /* output tray (receipt viewer & history) */
+    .output-tray {
+      background: #141008;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      border-radius: 0 0 12px 12px;
+      padding: 0 20px 16px;
+    }
 
-        .discard-btn {
-            background: #ac7c74;
-            border: none;
-            border-radius: 30px;
-            color: white;
-            font-weight: bold;
-            padding: 7px 14px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            box-shadow: 0 2px 0 #543e3a, 0 1px 3px black;
-            text-transform: uppercase;
-            border: 1px solid #dbb9ae;
-            transition: 0.06s;
-            letter-spacing: 0.5px;
-        }
+    .tray-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 4px 8px;
+      color: #504030;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-bottom: 1px dashed #3a2e22;
+    }
 
-        .discard-btn:hover {
-            background: #c79486;
-            transform: translateY(-1px);
-            box-shadow: 0 3px 0 #543e3a, 0 2px 5px black;
-        }
+    .clear-all {
+      background: none;
+      border: none;
+      color: #604030;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      transition: color 0.15s;
+    }
 
-        .discard-btn:active {
-            transform: translateY(2px);
-            box-shadow: 0 1px 0 #3f2d29, 0 1px 3px black;
-        }
+    .clear-all:hover {
+      color: #c04020;
+    }
 
-        .clear-all-btn {
-            background: #5a6b6c;
-            color: #fdf3e6;
-            box-shadow: 0 3px 0 #2d3d3e;
-            padding: 6px 14px;
-            font-size: 0.8rem;
-        }
+    /* last receipt display */
+    .receipt-viewer {
+      background: #1e1a12;
+      border-radius: 10px;
+      padding: 4px;
+      box-shadow: inset 0 0 0 1px #2a241a, 0 4px 0 #0b0906;
+      margin-bottom: 18px;
+    }
 
-        .empty-history-msg {
-            color: #d6d9c7;
-            text-align: center;
-            padding: 25px;
-            font-style: italic;
-            font-weight: bold;
-        }
+    .receipt-paper {
+      background: #f0ece2;
+      padding: 18px 16px;
+      border-radius: 6px;
+      min-height: 120px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #1a1410;
+      box-shadow: inset 0 1px 6px rgba(0,0,0,0.1);
+      border-bottom: 2px solid #b0a088;
+    }
 
-        .footer-note {
-            margin-top: 16px;
-            text-align: right;
-            color: #c0cfcf;
-            font-size: 0.8rem;
-            text-shadow: 1px 1px 0 #1b2a2b;
-        }
-    </style>
+    .placeholder-receipt {
+      color: #6b6050;
+      font-style: italic;
+      text-align: center;
+      padding: 28px 0;
+    }
+
+    /* history list */
+    .history-list {
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .print-item {
+      background: #2a241c;
+      margin-bottom: 10px;
+      border-radius: 30px 10px 10px 30px;
+      padding: 8px 12px 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-left: 6px solid #a07030;
+      box-shadow: inset 0 1px 0 #3f362a, 0 2px 0 #0b0906;
+    }
+
+    .print-preview {
+      flex: 1;
+      color: #d8c8b0;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .print-time {
+      font-size: 10px;
+      background: #403525;
+      color: #c8b090;
+      padding: 3px 8px;
+      border-radius: 30px;
+    }
+
+    .discard-btn {
+      background: #7a4a3a;
+      border: none;
+      border-radius: 30px;
+      color: #ffe8d0;
+      font-weight: bold;
+      padding: 5px 12px;
+      font-size: 11px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #3a241c;
+      text-transform: uppercase;
+      transition: 0.06s;
+    }
+
+    .discard-btn:hover {
+      background: #a06048;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 #3a241c;
+    }
+
+    .empty-history {
+      color: #605040;
+      text-align: center;
+      padding: 30px 0;
+      font-style: italic;
+    }
+
+    .hint {
+      color: #605040;
+      font-size: 11px;
+      margin-top: 10px;
+      text-align: right;
+    }
+
+    @keyframes fade { from { opacity: 0.4; } to { opacity: 1; } }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #1a140e; }
+    ::-webkit-scrollbar-thumb { background: #4a3e30; border-radius: 5px; }
+  </style>
 </head>
 <body>
-<div class="printer-station">
-    <h1>
-        <span>🧾</span> RECEIPT·PRINT <span>🖨️</span>
-    </h1>
+<div class="printer-machine">
+  <!-- top bar -->
+  <div class="printer-top">
+    <div class="brand">
+      <div>
+        <h1>THERMOPRINT</h1>
+        <small>WEB RECEIPT TERMINAL</small>
+      </div>
+      <div class="status-led">
+        <span class="led" id="statusLed"></span>
+        <span id="statusText">READY</span>
+      </div>
+    </div>
+    <div class="paper-slot" id="paperSlot"></div>
+  </div>
 
-    <!-- MENU: test print & custom print -->
-    <div class="menu-panel">
-        <div class="menu-title">📋 PRINT MENU · SEND TO PRINTER</div>
-        <div class="button-group">
-            <button class="btn test" id="testPrintBtn">🧪 TEST PRINT</button>
-            <div class="custom-print-area">
-                <input type="text" id="customText" placeholder="Type anything… (e.g. Burger $5.99)" maxlength="160" value="Custom receipt text">
-                <button class="btn" id="customPrintBtn">📄 PRINT CUSTOM</button>
-            </div>
-        </div>
-        <div style="font-size: 0.8rem; margin-top: 12px; color: #1e3738; padding-left: 8px;">
-            ⚡ Prints are stored in this session · discard any time
-        </div>
+  <!-- control panel (menu) -->
+  <div class="control-panel">
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="custom">CUSTOM PRINT</button>
+      <button class="tab-btn" data-tab="test">TEST PRINT</button>
     </div>
 
-    <!-- RECEIPT OUTPUT (last printed) -->
+    <!-- custom tab -->
+    <div id="tabCustom" class="tab-content">
+      <textarea id="customInput" placeholder="Type your receipt text here...&#10;Each line prints as-is." rows="4">Burger     $5.99
+Fries      $2.49
+Soda       $1.99
+--------------
+Total      $10.47</textarea>
+      <div style="font-size: 11px; color: #605040; margin-top: 4px;">Ctrl+Enter to print</div>
+      <button class="print-btn custom" id="customPrintBtn">▶ PRINT CUSTOM</button>
+    </div>
+
+    <!-- test tab (hidden initially) -->
+    <div id="tabTest" class="tab-content" style="display: none;">
+      <div style="background: #0d0b08; border-radius: 8px; padding: 14px; color: #a09078; font-size: 13px; margin-bottom: 16px;">
+        Sends a standard diagnostic print to verify paper feed and character rendering.
+      </div>
+      <button class="print-btn test" id="testPrintBtn">▶ SEND TEST PRINT</button>
+    </div>
+  </div>
+
+  <!-- output tray -->
+  <div class="output-tray">
+    <div class="tray-header">
+      <span>📄 OUTPUT TRAY · <span id="printCount">0</span> RECEIPTS</span>
+      <button class="clear-all" id="clearAllBtn">🗑️ DISCARD ALL</button>
+    </div>
+
+    <!-- last printed receipt -->
     <div class="receipt-viewer">
-        <div class="viewer-label">
-            <span>🖨️ LAST PRINTED RECEIPT</span>
-            <span style="opacity:0.8;">▼ tear here ▼</span>
-        </div>
-        <div class="receipt-paper" id="receiptDisplay">
-            <div class="placeholder-receipt">⬅️ Send a print to start</div>
-        </div>
+      <div class="receipt-paper" id="receiptDisplay">
+        <div class="placeholder-receipt">⬅️ Send a print to start</div>
+      </div>
     </div>
 
-    <!-- PRINT HISTORY (session storage) -->
-    <div class="history-header">
-        <h3>📦 PRINT HISTORY · SESSION</h3>
-        <button class="btn clear-all-btn" id="clearAllBtn" title="Discard all prints">🗑️ CLEAR ALL</button>
+    <!-- history list -->
+    <div class="history-list" id="historyContainer">
+      <div class="empty-history">📭 No prints in session</div>
     </div>
-    <div class="history-list" id="historyListContainer">
-        <!-- dynamic print items will appear here -->
-        <div class="empty-history-msg">No prints yet. Use the menu above.</div>
-    </div>
-    <div class="footer-note">
-        web receipt printer · local session only
-    </div>
+    <div class="hint">local session · prints vanish on refresh</div>
+  </div>
 </div>
 
 <script>
-    (function(){
-        "use strict";
+  (function() {
+    "use strict";
 
-        // ---------- STATE: all prints stored in memory (session only) ----------
-        let prints = [];  // each item: { id: timestamp, content: string, timestamp: number }
+    // ---------- STATE ----------
+    let prints = [];  // { id, content, timestamp }
 
-        // DOM elements
-        const receiptDisplayDiv = document.getElementById('receiptDisplay');
-        const historyContainer = document.getElementById('historyListContainer');
-        const testPrintBtn = document.getElementById('testPrintBtn');
-        const customPrintBtn = document.getElementById('customPrintBtn');
-        const customTextInput = document.getElementById('customText');
-        const clearAllBtn = document.getElementById('clearAllBtn');
+    // DOM elements
+    const receiptDisplay = document.getElementById('receiptDisplay');
+    const historyContainer = document.getElementById('historyContainer');
+    const printCountSpan = document.getElementById('printCount');
+    const statusLed = document.getElementById('statusLed');
+    const statusText = document.getElementById('statusText');
+    const customInput = document.getElementById('customInput');
+    const customPrintBtn = document.getElementById('customPrintBtn');
+    const testPrintBtn = document.getElementById('testPrintBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabCustom = document.getElementById('tabCustom');
+    const tabTest = document.getElementById('tabTest');
+    const paperSlot = document.getElementById('paperSlot');
 
-        // ---------- HELPER: format time from timestamp ----------
-        function formatTime(ts) {
-            const d = new Date(ts);
-            return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')}`;
+    // Tab switching
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        if (tab === 'custom') {
+          tabCustom.style.display = 'block';
+          tabTest.style.display = 'none';
+        } else {
+          tabCustom.style.display = 'none';
+          tabTest.style.display = 'block';
         }
+      });
+    });
 
-        // ---------- RENDER the last receipt in the output viewer ----------
-        function updateReceiptDisplay() {
-            if (prints.length === 0) {
-                receiptDisplayDiv.innerHTML = `<div class="placeholder-receipt">🧾 Nothing printed yet.<br>Send a test or custom print.</div>`;
-                return;
-            }
-            // show the most recent print (last item in array)
-            const latest = prints[prints.length - 1];
-            // preserve line breaks & spaces
-            receiptDisplayDiv.textContent = latest.content; 
-        }
+    // ---------- HELPERS ----------
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')}`;
+    }
 
-        // ---------- RENDER the entire history list ----------
-        function renderHistoryList() {
-            if (prints.length === 0) {
-                historyContainer.innerHTML = `<div class="empty-history-msg">📭 No prints in session. Use TEST or CUSTOM print.</div>`;
-                return;
-            }
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
 
-            let html = '';
-            // iterate from newest to oldest (reverse)
-            const reversed = [...prints].reverse();
-            for (let item of reversed) {
-                const shortContent = item.content.length > 45 ? item.content.substring(0, 45) + '…' : item.content;
-                // escape any potential HTML characters (just in case)
-                const escapedContent = escapeHtml(shortContent);
-                const timeStr = formatTime(item.timestamp);
-                html += `
-                    <div class="print-item" data-print-id="${item.id}">
-                        <div class="print-preview" title="${escapeHtml(item.content)}">${escapedContent}</div>
-                        <div class="print-time">${timeStr}</div>
-                        <button class="discard-btn" data-id="${item.id}" aria-label="Discard print">✕ DISCARD</button>
-                    </div>
-                `;
-            }
-            historyContainer.innerHTML = html;
+    // Simulate printing animation
+    function animatePrinting() {
+      statusLed.style.background = '#e07020';
+      statusLed.style.boxShadow = '0 0 10px #e07020';
+      statusText.textContent = 'PRINTING...';
+      statusText.style.color = '#e07020';
+      paperSlot.innerHTML = '<div style="position:absolute; inset:0; background:linear-gradient(90deg, transparent, #f0ece2 40%, #f0ece2 60%, transparent); animation: feed 0.6s ease-in-out;"></div>';
+      const style = document.createElement('style');
+      style.textContent = '@keyframes feed { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }';
+      document.head.appendChild(style);
+      setTimeout(() => style.remove(), 700);
+    }
 
-            // attach discard listeners to each newly created button
-            document.querySelectorAll('.discard-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const id = Number(btn.getAttribute('data-id'));
-                    discardPrintById(id);
-                });
-            });
-        }
+    function resetStatus() {
+      statusLed.style.background = '#40a060';
+      statusLed.style.boxShadow = '0 0 8px #40a060';
+      statusText.textContent = 'READY';
+      statusText.style.color = '#40a060';
+      paperSlot.innerHTML = '';
+    }
 
-        // simple escape to avoid XSS (though content is text, we keep safe)
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
+    // ---------- RENDER ----------
+    function updateReceiptDisplay() {
+      if (prints.length === 0) {
+        receiptDisplay.innerHTML = '<div class="placeholder-receipt">🧾 Nothing printed yet.<br>Send a test or custom print.</div>';
+        return;
+      }
+      const latest = prints[prints.length - 1];
+      receiptDisplay.textContent = latest.content;
+    }
 
-        // ---------- ADD a new print ----------
-        function addPrint(content) {
-            if (!content || content.trim() === '') {
-                alert('Cannot print empty receipt. Type something.');
-                return;
-            }
-            const newPrint = {
-                id: Date.now() + Math.floor(Math.random() * 1000), // unique enough
-                content: content.trim(),
-                timestamp: Date.now()
-            };
-            prints.push(newPrint);
-            
-            // update UI
-            updateReceiptDisplay();
-            renderHistoryList();
-        }
+    function renderHistory() {
+      printCountSpan.textContent = prints.length;
+      if (prints.length === 0) {
+        historyContainer.innerHTML = '<div class="empty-history">📭 No prints in session</div>';
+        return;
+      }
 
-        // ---------- DISCARD a single print by ID ----------
-        function discardPrintById(id) {
-            const index = prints.findIndex(p => p.id === id);
-            if (index !== -1) {
-                prints.splice(index, 1);
-            }
-            // if we removed the last print, receipt display updates accordingly
-            updateReceiptDisplay();
-            renderHistoryList();
-        }
+      let html = '';
+      const reversed = [...prints].reverse();
+      reversed.forEach(item => {
+        const short = item.content.length > 45 ? item.content.substring(0,45) + '…' : item.content;
+        const escaped = escapeHtml(short);
+        const timeStr = formatTime(item.timestamp);
+        html += `
+          <div class="print-item" data-id="${item.id}">
+            <div class="print-preview" title="${escapeHtml(item.content)}">${escaped}</div>
+            <div class="print-time">${timeStr}</div>
+            <button class="discard-btn" data-id="${item.id}">✕ DISCARD</button>
+          </div>
+        `;
+      });
+      historyContainer.innerHTML = html;
 
-        // ---------- DISCARD ALL prints ----------
-        function discardAllPrints() {
-            if (prints.length === 0) return;
-            prints = [];
-            updateReceiptDisplay();
-            renderHistoryList();
-        }
+      // Attach discard listeners
+      document.querySelectorAll('.discard-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = Number(btn.dataset.id);
+          discardById(id);
+        });
+      });
+    }
 
-        // ---------- GENERATE TEST RECEIPT CONTENT ----------
-        function generateTestReceipt() {
-            const now = new Date();
-            const dateStr = now.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' });
-            const timeStr = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
-            return `RECEIPT · TEST PRINT
+    function refreshUI() {
+      updateReceiptDisplay();
+      renderHistory();
+    }
+
+    // ---------- ACTIONS ----------
+    function addPrint(content) {
+      if (!content || content.trim() === '') {
+        alert('Cannot print empty receipt.');
+        return;
+      }
+      animatePrinting();
+      setTimeout(() => {
+        const newPrint = {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          content: content.trim(),
+          timestamp: Date.now()
+        };
+        prints.push(newPrint);
+        refreshUI();
+        resetStatus();
+      }, 600);
+    }
+
+    function discardById(id) {
+      prints = prints.filter(p => p.id !== id);
+      refreshUI();
+    }
+
+    function discardAll() {
+      if (prints.length === 0) return;
+      if (confirm('Discard all printed receipts from this session?')) {
+        prints = [];
+        refreshUI();
+      }
+    }
+
+    // ---------- TEST PRINT CONTENT ----------
+    function getTestReceipt() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+      const timeStr = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+      return `RECEIPT · TEST PRINT
 ------------------------------
 DATE: ${dateStr}  ${timeStr}
 ------------------------------
@@ -468,50 +567,29 @@ TOTAL                 $12.42
 ------------------------------
 THANK YOU!  🧾
 Printed from web receipt printer`;
-        }
+    }
 
-        // ---------- EVENT LISTENERS ----------
-        testPrintBtn.addEventListener('click', () => {
-            const receiptContent = generateTestReceipt();
-            addPrint(receiptContent);
-        });
+    // ---------- EVENT LISTENERS ----------
+    customPrintBtn.addEventListener('click', () => {
+      addPrint(customInput.value);
+    });
 
-        customPrintBtn.addEventListener('click', () => {
-            const customContent = customTextInput.value;
-            addPrint(customContent);
-            // optionally clear input? keep it for convenience
-            // customTextInput.value = '';  // uncomment if you want auto-clear
-        });
+    testPrintBtn.addEventListener('click', () => {
+      addPrint(getTestReceipt());
+    });
 
-        // Allow "Enter" key in text field to trigger custom print (handy)
-        customTextInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                customPrintBtn.click();
-            }
-        });
+    customInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        addPrint(customInput.value);
+      }
+    });
 
-        clearAllBtn.addEventListener('click', () => {
-            if (prints.length > 0 && !confirm('Discard all printed receipts from this session?')) {
-                return;
-            }
-            discardAllPrints();
-        });
+    clearAllBtn.addEventListener('click', discardAll);
 
-        // (Optional) Discard via item click on the item itself? we already have buttons.
-
-        // ---------- INITIAL RENDER (empty) ----------
-        updateReceiptDisplay();
-        renderHistoryList();
-
-        // ---------- BONUS: Pre-populate with one welcome receipt? keep empty by default.
-        // But you can uncomment next line to show an example.
-        // setTimeout(() => { addPrint("🖨️ READY · Web Receipt Printer\nSend your first print!"); }, 20);
-        // For cleaner start, we stay empty.
-
-        // Also allow clicking on history item to "reprint"? Not required but nice.
-        // Not adding complexity, but we could: I'll skip to keep simple.
-    })();
+    // Initialize
+    refreshUI();
+  })();
 </script>
 </body>
 </html>
